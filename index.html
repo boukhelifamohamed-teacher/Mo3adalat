@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تعلم حل المعادلات الرياضية - الأستاذ بوخليفة محمد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:       #ffd700;
+      --gold-dark:  #c9930a;
+      --gold-deep:  #8b6300;
+      --green-deep: #061410;
+      --green-dark: #0a2e1a;
+      --green-mid:  #0d3d22;
+      --green-lite: #1a5c35;
+      --green-text: #86efac;
+      --font-math:  'STIX Two Math', 'Cambria Math', serif;
+      --font-ui:    'Cairo', 'Segoe UI', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(150deg, #061410 0%, #0a2e1a 35%, #0d3d22 65%, #071a0f 100%);
+      font-family: var(--font-ui);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── SCROLLABLE CONTENT AREA ── */
+    #content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 480px;
+      padding: 10px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* hide scrollbar */
+    #content::-webkit-scrollbar { display: none; }
+    #content { scrollbar-width: none; }
+
+    /* ── FIXED KEYBOARD ── */
+    #keyboard-wrap {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(160deg, #061a10, #0a2e1a);
+      border-top: 2.5px solid rgba(255,215,0,0.5);
+      box-shadow: 0 -4px 24px rgba(255,215,0,0.18);
+      padding: 8px 10px 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shakeAnim {
+      0%,100% { transform: translateX(0); }
+      20%     { transform: translateX(-8px); }
+      40%     { transform: translateX(8px); }
+      60%     { transform: translateX(-5px); }
+      80%     { transform: translateX(5px); }
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.15); }
+    }
+    @keyframes starFly {
+      0%   { opacity: 1; transform: translate(0,0) scale(1.3); }
+      100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(0.1); }
+    }
+    @keyframes glow {
+      0%,100% { box-shadow: 0 0 14px rgba(255,215,0,0.4); }
+      50%      { box-shadow: 0 0 28px rgba(255,215,0,0.8); }
+    }
+
+    .fadeIn  { animation: fadeIn  0.35s ease; }
+    .shake   { animation: shakeAnim 0.45s ease; }
+    .pulse   { animation: pulse   0.5s ease; }
+
+    /* ── CARD ── */
+    .card {
+      background: linear-gradient(160deg, #0a2e1a, #0d3d22, #081f12);
+      border: 2px solid var(--gold-dark);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 0 28px rgba(255,215,0,0.12);
+    }
+
+    /* ── HEADER ── */
+    #header {
+      background: linear-gradient(135deg, #8b6300, #c9930a, #ffd700, #c9930a, #8b6300);
+      border-radius: 16px;
+      padding: 10px 16px;
+      text-align: center;
+      box-shadow: 0 0 32px rgba(255,215,0,0.5);
+    }
+    #header h1 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #071a0f;
+    }
+    #header p {
+      font-size: 11px;
+      color: #1a3a10;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* ── STATS ── */
+    #stats {
+      display: flex;
+      gap: 8px;
+    }
+    .stat-box {
+      flex: 1;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-lite));
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 7px 4px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(255,215,0,0.25);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-family: var(--font-math);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .stat-value.negative { color: #ef4444; }
+    .stat-value.small {
+      font-size: 12px;
+      margin-top: 4px;
+      font-family: var(--font-ui);
+    }
+
+    /* ── TIMER ── */
+    #timer-box {
+      background: linear-gradient(135deg, var(--green-mid), var(--green-lite));
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 0 12px rgba(255,215,0,0.2);
+    }
+    #timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    #timer-label { font-size: 12px; color: var(--gold); font-weight: 700; }
+    #timer-value {
+      font-family: var(--font-math);
+      font-size: 17px;
+      font-weight: 900;
+      color: #22c55e;
+      text-shadow: 0 0 8px #22c55e;
+      transition: color 0.5s, text-shadow 0.5s;
+    }
+    #timer-bar-bg {
+      width: 100%;
+      background: #052510;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    #timer-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #22c55e88);
+      box-shadow: 0 0 6px #22c55e;
+      transition: width 1s linear, background 0.5s, box-shadow 0.5s;
+    }
+
+    /* ── LAW BADGE ── */
+    #law-badge {
+      background: rgba(255,215,0,0.08);
+      border: 1px solid rgba(255,215,0,0.22);
+      border-radius: 10px;
+      padding: 5px 12px;
+      text-align: center;
+      font-family: var(--font-math);
+      font-size: 12px;
+      color: var(--green-text);
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    /* ── EQUATION DISPLAY ── */
+    #eq-label {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
+      text-align: center;
+      margin: 6px 0 8px;
+    }
+    #eq-display {
+      display: flex;
+      justify-content: center;
+    }
+    #eq-box {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(184,134,11,0.15), rgba(255,215,0,0.09));
+      border: 2.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 24px;
+      box-shadow: 0 0 24px rgba(255,215,0,0.35);
+      animation: glow 2.5s ease-in-out infinite;
+    }
+    #eq-text {
+      font-family: var(--font-math);
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(255,215,0,0.7);
+      letter-spacing: 0.08em;
+      direction: ltr;
+      display: block;
+    }
+
+    /* ── PHASE ── */
+    .phase-wrap { margin-bottom: 6px; }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .phase-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900;
+      background: var(--gold);
+      color: #071a0f;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .phase-title { font-size: 12px; color: #fde68a; font-weight: 700; }
+
+    /* ── INPUT DISPLAY ── */
+    .input-display {
+      width: 100%;
+      min-height: 50px;
+      background: rgba(255,215,0,0.06);
+      border: 2px solid rgba(255,215,0,0.4);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+      margin-bottom: 7px;
+      padding: 6px 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .input-display.active {
+      background: rgba(255,215,0,0.12);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(255,215,0,0.3);
+    }
+    .input-display.correct {
+      border-color: #22c55e;
+      background: rgba(34,197,94,0.08);
+    }
+    .input-display.wrong {
+      border-color: #ef4444;
+      background: rgba(239,68,68,0.08);
+    }
+    .input-display .input-text {
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gold);
+      direction: ltr;
+      letter-spacing: 0.05em;
+    }
+    .input-display .input-placeholder {
+      font-family: var(--font-math);
+      font-size: 22px;
+      font-weight: 700;
+      color: rgba(255,215,0,0.3);
+      direction: ltr;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--gold);
+      vertical-align: text-bottom;
+      margin-right: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0; }
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.94); }
+    .btn-gold {
+      background: linear-gradient(135deg, #8b6300, #ffd700, #c9930a);
+      color: #071a0f;
+      box-shadow: 0 0 14px rgba(255,215,0,0.45);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #166534, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34,197,94,0.45);
+    }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-top: 7px;
+    }
+    .feedback.correct { background: rgba(34,197,94,0.12); border: 1.5px solid rgba(34,197,94,0.4); }
+    .feedback.wrong   { background: rgba(239,68,68,0.12);  border: 1.5px solid rgba(239,68,68,0.4); }
+    .feedback-title {
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .feedback.correct .feedback-title { color: #22c55e; }
+    .feedback.wrong   .feedback-title { color: #f87171; }
+    .hint-box {
+      background: rgba(255,215,0,0.07);
+      border: 1px solid rgba(255,215,0,0.2);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hint-title { font-size: 11px; color: #fde68a; font-weight: 700; margin-bottom: 2px; }
+    .hint-row { display: flex; align-items: center; gap: 8px; }
+    .hint-step { font-size: 11px; color: var(--gold-dark); }
+    .hint-val {
+      font-family: var(--font-math);
+      font-size: 14px;
+      font-weight: 700;
+      direction: ltr;
+    }
+    .hint-val.gold  { color: var(--gold); }
+    .hint-val.green { color: var(--green-text); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: rgba(255,215,0,0.12);
+      border-radius: 99px;
+    }
+
+    /* ── REFERENCE TABLE ── */
+    #ref-box {
+      background: linear-gradient(135deg, var(--green-mid), #081f12);
+      border: 2px solid rgba(255,215,0,0.32);
+      border-radius: 18px;
+      padding: 10px;
+    }
+    #ref-title {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    #ref-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .ref-item {
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      background: rgba(255,215,0,0.05);
+      border: 1px solid rgba(255,215,0,0.13);
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .ref-item.active {
+      background: rgba(255,215,0,0.16);
+      border-color: rgba(255,215,0,0.5);
+      box-shadow: 0 0 12px rgba(255,215,0,0.22);
+    }
+    .ref-eq  { font-family: var(--font-math); font-size: 11px; color: var(--gold); font-weight: 700; direction: ltr; }
+    .ref-sol { font-family: var(--font-math); font-size: 10px; color: var(--green-text); direction: ltr; margin-top: 2px; }
+
+    /* ── KEYBOARD TABS ── */
+    #kb-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kb-tab {
+      flex: 1;
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      background: rgba(255,215,0,0.05);
+      border: 1.5px solid rgba(255,215,0,0.2);
+      color: rgba(255,215,0,0.4);
+      transition: all 0.2s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .kb-tab.active {
+      background: rgba(255,215,0,0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ── KEYBOARD ROWS ── */
+    .kb-rows { display: flex; flex-direction: column; gap: 7px; }
+    .kb-row   { display: flex; gap: 7px; justify-content: center; }
+
+    .kb-key {
+      flex: 1;
+      height: 52px;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-math);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .kb-key:active { transform: scale(0.86); }
+    .kb-key:disabled { opacity: 0.25; cursor: default; }
+
+    .kb-num  { background: linear-gradient(135deg, #0d3d22, #1a5c35); color: var(--gold); border: 1.5px solid rgba(255,215,0,0.3); box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+    .kb-op   { background: linear-gradient(135deg, #78350f, #c9930a, #ffd700); color: #071a0f; box-shadow: 0 3px 10px rgba(255,215,0,0.4); }
+    .kb-x    { background: linear-gradient(135deg, #1e3a5f, #2563eb, #60a5fa); color: #fff; box-shadow: 0 3px 10px rgba(59,130,246,0.5); font-style: italic; }
+    .kb-back { background: linear-gradient(135deg, #7f1d1d, #ef4444); color: #fff; box-shadow: 0 3px 8px rgba(239,68,68,0.4); font-size: 18px; }
+    .kb-ok   { background: linear-gradient(135deg, #166534, #22c55e); color: #fff; box-shadow: 0 3px 10px rgba(34,197,94,0.5); font-size: 18px; font-family: var(--font-ui); }
+    .kb-next { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff; box-shadow: 0 3px 10px rgba(59,130,246,0.4); font-size: 14px; font-family: var(--font-ui); }
+
+    /* ── STARS ── */
+    #stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    .star {
+      position: absolute;
+      font-size: 24px;
+      animation: starFly 1.2s ease-out forwards;
+    }
+
+    /* ── FOOTER ── */
+    #footer {
+      background: linear-gradient(135deg, rgba(184,134,11,0.12), rgba(255,215,0,0.06));
+      border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    #footer p {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(255,215,0,0.4);
+    }
+
+    /* ── PHASE 2 DIMMED ── */
+    #phase2-wrap {
+      transition: opacity 0.4s;
+    }
+    #phase2-wrap.dimmed {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars layer -->
+<div id="stars-layer"></div>
+
+<!-- SCROLLABLE CONTENT -->
+<div id="content">
+
+  <!-- Header -->
+  <div id="header">
+    <h1>🎯 تعلم حل المعادلات الرياضية</h1>
+    <p>اكتب شكل الحل أولاً ثم أوجد قيمة x</p>
+  </div>
+
+  <!-- Stats -->
+  <div id="stats">
+    <div class="stat-box">
+      <div class="stat-label">النقاط</div>
+      <div class="stat-value" id="score-val">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">الأسئلة</div>
+      <div class="stat-value" id="q-count">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">المرحلة</div>
+      <div class="stat-value small" id="phase-label">① الشكل</div>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div id="timer-box">
+    <div id="timer-header">
+      <span id="timer-label">⏱ الوقت المتبقي</span>
+      <span id="timer-value">90s</span>
+    </div>
+    <div id="timer-bar-bg"><div id="timer-bar"></div></div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card" id="main-card">
+
+    <!-- Law badge -->
+    <div id="law-badge">a + x = b  ⟹  x = b - a</div>
+
+    <!-- Equation -->
+    <div id="eq-label">أوجد قيمة x في المعادلة:</div>
+    <div id="eq-display">
+      <div id="eq-box"><span id="eq-text">3 + x = 11</span></div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase-wrap" style="margin-top:12px;">
+      <div class="phase-header">
+        <div class="phase-num" id="phase1-num">1</div>
+        <div class="phase-title">شكل الحل بالأعداد</div>
+      </div>
+
+      <div class="input-display active" id="formula-display" onclick="activateFormula()">
+        <span class="input-placeholder" id="formula-text">x = ...</span>
+      </div>
+
+      <div id="formula-btn-area">
+        <button class="btn btn-gold" id="formula-confirm-btn" onclick="submitFormula()">✓ تأكيد الشكل</button>
+      </div>
+
+      <div id="formula-feedback" style="display:none;"></div>
+    </div>
+
+    <div class="divider" style="margin: 8px 0;"></div>
+
+    <!-- Phase 2 -->
+    <div id="phase2-wrap" class="dimmed">
+      <div class="phase-header">
+        <div class="phase-num" id="phase2-num">2</div>
+        <div class="phase-title">قيمة x (الجواب الرقمي)</div>
+      </div>
+
+      <div class="input-display" id="answer-display" onclick="activateAnswer()">
+        <span class="input-placeholder" id="answer-text">x = ?</span>
+      </div>
+
+      <div id="answer-btn-area">
+        <button class="btn btn-gold" id="answer-confirm-btn" onclick="submitAnswer()">✓ تأكيد الجواب</button>
+      </div>
+
+      <div id="answer-feedback" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <!-- Reference -->
+  <div id="ref-box">
+    <div id="ref-title">📚 قائمة القوانين</div>
+    <div id="ref-grid">
+      <div class="ref-item" id="ref-0"><div class="ref-eq">a + x = b</div><div class="ref-sol">x = b − a</div></div>
+      <div class="ref-item" id="ref-1"><div class="ref-eq">a − x = b</div><div class="ref-sol">x = a − b</div></div>
+      <div class="ref-item" id="ref-2"><div class="ref-eq">x − a = b</div><div class="ref-sol">x = a + b</div></div>
+      <div class="ref-item" id="ref-3"><div class="ref-eq">a × x = b</div><div class="ref-sol">x = b ÷ a</div></div>
+      <div class="ref-item" id="ref-4"><div class="ref-eq">a ÷ x = b</div><div class="ref-sol">x = a ÷ b</div></div>
+      <div class="ref-item" id="ref-5"><div class="ref-eq">x ÷ a = b</div><div class="ref-sol">x = a × b</div></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="footer">
+    <p>✨ تم تصميم هذا التطبيق من طرف الأستاذ بوخليفة محمد ✨</p>
+  </div>
+
+</div><!-- end #content -->
+
+<!-- ═══════════════════════════════════════ -->
+<!-- FIXED KEYBOARD                         -->
+<!-- ═══════════════════════════════════════ -->
+<div id="keyboard-wrap">
+  <!-- Tabs -->
+  <div id="kb-tabs">
+    <div class="kb-tab active" id="tab-formula" onclick="activateFormula()">① شكل الحل</div>
+    <div class="kb-tab" id="tab-answer" onclick="activateAnswer()">② الجواب الرقمي</div>
+  </div>
+
+  <!-- Keys -->
+  <div class="kb-rows">
+    <div class="kb-row">
+      <button class="kb-key kb-num"  data-val="7">7</button>
+      <button class="kb-key kb-num"  data-val="8">8</button>
+      <button class="kb-key kb-num"  data-val="9">9</button>
+      <button class="kb-key kb-op"   data-val="+">+</button>
+      <button class="kb-key kb-op"   data-val="×">×</button>
+    </div>
+    <div class="kb-row">
+      <button class="kb-key kb-num"  data-val="4">4</button>
+      <button class="kb-key kb-num"  data-val="5">5</button>
+      <button class="kb-key kb-num"  data-val="6">6</button>
+      <button class="kb-key kb-op"   data-val="-">−</button>
+      <button class="kb-key kb-op"   data-val="÷">÷</button>
+    </div>
+    <div class="kb-row">
+      <button class="kb-key kb-num"  data-val="1">1</button>
+      <button class="kb-key kb-num"  data-val="2">2</button>
+      <button class="kb-key kb-num"  data-val="3">3</button>
+      <button class="kb-key kb-op"   data-val="=">=</button>
+      <button class="kb-key kb-x"    data-val="x">x</button>
+    </div>
+    <div class="kb-row">
+      <button class="kb-key kb-num"  data-val="0" style="flex:2">0</button>
+      <button class="kb-key kb-back" data-val="BACK" style="flex:1.5">⌫</button>
+      <button class="kb-key kb-ok"   data-val="OK"   style="flex:1.5">✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+const TOTAL_TIME = 90;
+const LAWS = [
+  { type:"a+x=b",  label:"a + x = b  ⟹  x = b − a",  refIdx:0 },
+  { type:"a-x=b",  label:"a − x = b  ⟹  x = a − b",  refIdx:1 },
+  { type:"x-a=b",  label:"x − a = b  ⟹  x = a + b",  refIdx:2 },
+  { type:"a*x=b",  label:"a × x = b  ⟹  x = b ÷ a",  refIdx:3 },
+  { type:"a/x=b",  label:"a ÷ x = b  ⟹  x = a ÷ b",  refIdx:4 },
+  { type:"x/a=b",  label:"x ÷ a = b  ⟹  x = a × b",  refIdx:5 },
+];
+
+let state = {
+  q: null,          // current question object
+  phase: "formula", // "formula" | "answer" | "done"
+  active: "formula",// which input is active
+  formulaInput: "",
+  answerInput: "",
+  formulaResult: null,   // null | "correct" | "wrong"
+  answerResult: null,
+  formulaSubmitted: false,
+  answerSubmitted: false,
+  score: 0,
+  qCount: 0,
+  timeLeft: TOTAL_TIME,
+  timerInterval: null,
+  starId: 0,
+};
+
+/* ═══════════════════════════════════════════════════════
+   QUESTION GENERATOR
+═══════════════════════════════════════════════════════ */
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function generateQuestion() {
+  const law = LAWS[Math.floor(Math.random() * LAWS.length)];
+  let a, b, answer, displayEq, formulaPattern, formulaVariants, hint, substitutedHint;
+
+  switch (law.type) {
+    case "a+x=b": {
+      a = rand(1, 20); answer = rand(1, 20); b = a + answer;
+      displayEq = `${a} + x = ${b}`;
+      formulaPattern = `x = ${b} − ${a}`;
+      formulaVariants = [`x=${b}-${a}`, `x=${b}−${a}`];
+      hint = "x = b − a";
+      substitutedHint = `x = ${b} − ${a} = ${answer}`;
+      break;
+    }
+    case "a-x=b": {
+      a = rand(10, 30); answer = rand(1, 10); b = a - answer;
+      displayEq = `${a} − x = ${b}`;
+      formulaPattern = `x = ${a} − ${b}`;
+      formulaVariants = [`x=${a}-${b}`, `x=${a}−${b}`];
+      hint = "x = a − b";
+      substitutedHint = `x = ${a} − ${b} = ${answer}`;
+      break;
+    }
+    case "x-a=b": {
+      a = rand(1, 15); b = rand(1, 15); answer = a + b;
+      displayEq = `x − ${a} = ${b}`;
+      formulaPattern = `x = ${a} + ${b}`;
+      formulaVariants = [`x=${a}+${b}`];
+      hint = "x = a + b";
+      substitutedHint = `x = ${a} + ${b} = ${answer}`;
+      break;
+    }
+    case "a*x=b": {
+      a = rand(2, 9); answer = rand(1, 10); b = a * answer;
+      displayEq = `${a} × x = ${b}`;
+      formulaPattern = `x = ${b} ÷ ${a}`;
+      formulaVariants = [`x=${b}/${a}`, `x=${b}÷${a}`];
+      hint = "x = b ÷ a";
+      substitutedHint = `x = ${b} ÷ ${a} = ${answer}`;
+      break;
+    }
+    case "a/x=b": {
+      b = rand(2, 9); answer = rand(2, 9); a = b * answer;
+      displayEq = `${a} ÷ x = ${b}`;
+      formulaPattern = `x = ${a} ÷ ${b}`;
+      formulaVariants = [`x=${a}/${b}`, `x=${a}÷${b}`];
+      hint = "x = a ÷ b";
+      substitutedHint = `x = ${a} ÷ ${b} = ${answer}`;
+      break;
+    }
+    case "x/a=b": {
+      a = rand(2, 9); b = rand(1, 10); answer = a * b;
+      displayEq = `x ÷ ${a} = ${b}`;
+      formulaPattern = `x = ${a} × ${b}`;
+      formulaVariants = [`x=${a}*${b}`, `x=${a}×${b}`];
+      hint = "x = a × b";
+      substitutedHint = `x = ${a} × ${b} = ${answer}`;
+      break;
+    }
+  }
+
+  return { law, displayEq, formulaPattern, formulaVariants, hint, substitutedHint, answer };
+}
+
+/* ═══════════════════════════════════════════════════════
+   NORMALISE USER INPUT
+═══════════════════════════════════════════════════════ */
+function norm(s) {
+  return s.trim()
+    .replace(/\s+/g, "")
+    .replace(/[×*]/g, "*")
+    .replace(/[÷\/]/g, "/")
+    .replace(/[−-]/g, "-")
+    .toLowerCase();
+}
+
+/* ═══════════════════════════════════════════════════════
+   TIMER
+═══════════════════════════════════════════════════════ */
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    if (state.phase === "done") { clearInterval(state.timerInterval); return; }
+    state.timeLeft--;
+    renderTimer();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function timeUp() {
+  state.phase = "done";
+  state.formulaSubmitted = true;
+  state.answerSubmitted = true;
+  state.formulaResult = "wrong";
+  state.answerResult = "wrong";
+  state.score -= 1;
+  state.qCount += 1;
+  renderAll();
+}
+
+function renderTimer() {
+  const pct = (state.timeLeft / TOTAL_TIME) * 100;
+  const t   = state.timeLeft;
+  const col = t > 60 ? "#22c55e" : t > 30 ? "#eab308" : "#ef4444";
+  const el  = document.getElementById("timer-value");
+  el.textContent = t + "s";
+  el.style.color = col;
+  el.style.textShadow = `0 0 8px ${col}`;
+  const bar = document.getElementById("timer-bar");
+  bar.style.width = pct + "%";
+  bar.style.background = `linear-gradient(90deg,${col},${col}88)`;
+  bar.style.boxShadow  = `0 0 6px ${col}`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER HELPERS
+═══════════════════════════════════════════════════════ */
+function renderAll() {
+  const q = state.q;
+
+  /* law badge */
+  document.getElementById("law-badge").textContent = q.law.label;
+
+  /* equation */
+  document.getElementById("eq-text").textContent = q.displayEq;
+
+  /* ref highlight */
+  for (let i = 0; i < 6; i++) {
+    document.getElementById("ref-" + i).classList.toggle("active", i === q.law.refIdx);
+  }
+
+  /* score & count */
+  const sv = document.getElementById("score-val");
+  sv.textContent = state.score;
+  sv.className = "stat-value" + (state.score < 0 ? " negative" : "");
+  document.getElementById("q-count").textContent = state.qCount;
+
+  /* phase label */
+  const pl = document.getElementById("phase-label");
+  pl.textContent = state.phase === "formula" ? "① الشكل" : state.phase === "answer" ? "② الحل" : "✅ منتهي";
+
+  renderFormulaDisplay();
+  renderAnswerDisplay();
+  renderFormulaFeedback();
+  renderAnswerFeedback();
+  renderFormulaBtnArea();
+  renderAnswerBtnArea();
+  renderPhase2Dimmed();
+  renderPhaseNums();
+  renderKeyboard();
+  renderTabs();
+  renderTimer();
+}
+
+function renderFormulaDisplay() {
+  const el = document.getElementById("formula-display");
+  const txt = document.getElementById("formula-text");
+  el.className = "input-display";
+  if (state.formulaSubmitted) {
+    el.classList.add(state.formulaResult);
+    txt.className = "input-text";
+    txt.textContent = state.formulaInput || "—";
+  } else if (state.active === "formula") {
+    el.classList.add("active");
+    if (state.formulaInput) {
+      txt.className = "input-text";
+      txt.innerHTML = escHtml(state.formulaInput) + '<span class="cursor"></span>';
+    } else {
+      txt.className = "input-placeholder";
+      txt.innerHTML = 'x = ...<span class="cursor"></span>';
+    }
+  } else {
+    if (state.formulaInput) {
+      txt.className = "input-text";
+      txt.textContent = state.formulaInput;
+    } else {
+      txt.className = "input-placeholder";
+      txt.textContent = "x = ...";
+    }
+  }
+}
+
+function renderAnswerDisplay() {
+  const el  = document.getElementById("answer-display");
+  const txt = document.getElementById("answer-text");
+  el.className = "input-display";
+  if (state.answerSubmitted) {
+    el.classList.add(state.answerResult);
+    txt.className = "input-text";
+    txt.textContent = state.answerInput ? "x = " + state.answerInput : "—";
+  } else if (state.active === "answer" && state.phase === "answer") {
+    el.classList.add("active");
+    if (state.answerInput) {
+      txt.className = "input-text";
+      txt.innerHTML = 'x = ' + escHtml(state.answerInput) + '<span class="cursor"></span>';
+    } else {
+      txt.className = "input-placeholder";
+      txt.innerHTML = 'x = ?<span class="cursor"></span>';
+    }
+  } else {
+    if (state.answerInput) {
+      txt.className = "input-text";
+      txt.textContent = "x = " + state.answerInput;
+    } else {
+      txt.className = "input-placeholder";
+      txt.textContent = "x = ?";
+    }
+  }
+}
+
+function renderFormulaFeedback() {
+  const el = document.getElementById("formula-feedback");
+  if (!state.formulaSubmitted) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  el.className = "feedback fadeIn " + state.formulaResult;
+  if (state.formulaResult === "correct") {
+    el.innerHTML = `<div class="feedback-title">✅ شكل الحل صحيح!</div>`;
+  } else {
+    el.innerHTML = `
+      <div class="feedback-title">❌ شكل الحل غير صحيح</div>
+      <div style="font-size:12px;color:#fde68a;margin-top:3px;">
+        💡 الشكل الصحيح: <span style="font-family:var(--font-math);color:var(--gold);font-weight:700;direction:ltr;">${escHtml(state.q.formulaPattern)}</span>
+      </div>`;
+  }
+}
+
+function renderAnswerFeedback() {
+  const el = document.getElementById("answer-feedback");
+  if (!state.answerSubmitted) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  el.className = "feedback fadeIn " + state.answerResult;
+
+  let title = "";
+  if (state.answerResult === "correct") {
+    title = state.formulaResult === "correct"
+      ? "🌟 ممتاز! الشكل والحل كلاهما صحيحان! <span style='color:#ffd700'>+2 نقطة</span>"
+      : "✅ الجواب صحيح! <span style='color:#ffd700'>+1 نقطة</span>";
+  } else {
+    title = state.timeLeft <= 0
+      ? "⏰ انتهى الوقت! <span style='color:#ef4444'>−1 نقطة</span>"
+      : "❌ الجواب خاطئ! <span style='color:#ef4444'>−1 نقطة</span>";
+  }
+
+  el.innerHTML = `
+    <div class="feedback-title">${title}</div>
+    <div class="hint-box">
+      <div class="hint-title">💡 خطوات الحل:</div>
+      <div class="hint-row">
+        <span class="hint-step">① القانون:</span>
+        <span class="hint-val gold">${escHtml(state.q.hint)}</span>
+      </div>
+      <div class="hint-row">
+        <span class="hint-step">② التعويض:</span>
+        <span class="hint-val green">${escHtml(state.q.substitutedHint)}</span>
+      </div>
+    </div>`;
+}
+
+function renderFormulaBtnArea() {
+  const el = document.getElementById("formula-btn-area");
+  if (!state.formulaSubmitted) {
+    el.innerHTML = `<button class="btn btn-gold" onclick="submitFormula()">✓ تأكيد الشكل</button>`;
+  } else if (state.formulaResult === "wrong" && state.phase !== "answer" && state.phase !== "done") {
+    el.innerHTML = `<button class="btn btn-green" onclick="goPhase2()">التالي ←</button>`;
+  } else {
+    el.innerHTML = "";
+  }
+}
+
+function renderAnswerBtnArea() {
+  const el = document.getElementById("answer-btn-area");
+  if (!state.answerSubmitted && state.phase === "answer") {
+    el.innerHTML = `<button class="btn btn-gold" onclick="submitAnswer()">✓ تأكيد الجواب</button>`;
+  } else if (state.phase === "done") {
+    el.innerHTML = `<button class="btn btn-green" onclick="nextQuestion()" style="margin-top:4px;">← السؤال التالي</button>`;
+  } else {
+    el.innerHTML = `<button class="btn btn-gold" disabled>✓ تأكيد الجواب</button>`;
+  }
+}
+
+function renderPhase2Dimmed() {
+  document.getElementById("phase2-wrap").classList.toggle("dimmed", state.phase === "formula");
+}
+
+function renderPhaseNums() {
+  const p1 = document.getElementById("phase1-num");
+  const p2 = document.getElementById("phase2-num");
+  if (state.formulaSubmitted && state.formulaResult === "correct")  p1.style.background = "#22c55e";
+  else if (state.formulaSubmitted && state.formulaResult === "wrong") p1.style.background = "#ef4444";
+  else p1.style.background = state.active === "formula" ? "var(--gold)" : "#374151";
+  p1.style.color = "#071a0f";
+
+  if (state.answerSubmitted && state.answerResult === "correct")  p2.style.background = "#22c55e";
+  else if (state.answerSubmitted && state.answerResult === "wrong") p2.style.background = "#ef4444";
+  else p2.style.background = state.phase === "answer" ? "var(--gold)" : "#374151";
+  p2.style.color = "#071a0f";
+}
+
+function renderTabs() {
+  document.getElementById("tab-formula").classList.toggle("active", state.active === "formula" && state.phase === "formula");
+  document.getElementById("tab-answer").classList.toggle("active",  state.active === "answer"  && state.phase === "answer");
+}
+
+function renderKeyboard() {
+  document.querySelectorAll(".kb-key").forEach(btn => {
+    const v = btn.dataset.val;
+    let disabled = false;
+    if (state.phase === "done") {
+      disabled = v !== "OK";
+    } else if (state.active === "formula") {
+      disabled = state.formulaSubmitted;
+    } else if (state.active === "answer") {
+      if (state.answerSubmitted || state.phase === "formula") {
+        disabled = true;
+      } else {
+        if (["x", "+", "×", "÷", "="].includes(v)) disabled = true;
+      }
+    }
+    btn.disabled = disabled;
+  });
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════════════════════ */
+function activateFormula() {
+  if (state.formulaSubmitted || state.phase !== "formula") return;
+  state.active = "formula";
+  renderAll();
+}
+
+function activateAnswer() {
+  if (state.answerSubmitted || state.phase !== "answer") return;
+  state.active = "answer";
+  renderAll();
+}
+
+function goPhase2() {
+  state.phase = "answer";
+  state.active = "answer";
+  renderAll();
+}
+
+function submitFormula() {
+  if (state.formulaSubmitted || state.formulaInput.trim() === "") return;
+  const userNorm = norm(state.formulaInput);
+  const correct  = state.q.formulaVariants.some(v => norm(v) === userNorm);
+  state.formulaSubmitted = true;
+  state.formulaResult = correct ? "correct" : "wrong";
+  if (correct) {
+    setTimeout(() => { state.phase = "answer"; state.active = "answer"; renderAll(); }, 900);
+  } else {
+    shakeCard();
+  }
+  renderAll();
+}
+
+function submitAnswer() {
+  if (state.answerSubmitted || state.answerInput.trim() === "" || state.phase !== "answer") return;
+  const parsed  = parseFloat(state.answerInput.trim());
+  const correct = !isNaN(parsed) && Math.abs(parsed - state.q.answer) < 0.001;
+  state.answerSubmitted = true;
+  state.answerResult    = correct ? "correct" : "wrong";
+  state.phase = "done";
+  state.qCount += 1;
+  clearInterval(state.timerInterval);
+
+  if (state.formulaResult === "correct" && correct) {
+    state.score += 2;
+    spawnStars();
+    pulseScore();
+  } else if (correct) {
+    state.score += 1;
+    pulseScore();
+  } else {
+    state.score -= 1;
+    shakeCard();
+  }
+  renderAll();
+
+  /* scroll to show answer feedback */
+  setTimeout(() => {
+    document.getElementById("answer-feedback").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }, 200);
+}
+
+function nextQuestion() {
+  clearInterval(state.timerInterval);
+  state.q               = generateQuestion();
+  state.phase           = "formula";
+  state.active          = "formula";
+  state.formulaInput    = "";
+  state.answerInput     = "";
+  state.formulaResult   = null;
+  state.answerResult    = null;
+  state.formulaSubmitted = false;
+  state.answerSubmitted  = false;
+  state.timeLeft        = TOTAL_TIME;
+
+  /* hide feedbacks */
+  document.getElementById("formula-feedback").style.display = "none";
+  document.getElementById("answer-feedback").style.display  = "none";
+
+  renderAll();
+  startTimer();
+
+  /* scroll to top */
+  document.getElementById("content").scrollTo({ top:0, behavior:"smooth" });
+}
+
+/* ═══════════════════════════════════════════════════════
+   KEYBOARD HANDLER
+═══════════════════════════════════════════════════════ */
+document.querySelectorAll(".kb-key").forEach(btn => {
+  btn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    handleKey(btn.dataset.val);
+  });
+});
+
+function handleKey(val) {
+  if (val === "OK") {
+    if (state.active === "formula" && !state.formulaSubmitted) submitFormula();
+    else if (state.active === "answer" && !state.answerSubmitted && state.phase === "answer") submitAnswer();
+    else if (state.phase === "done") nextQuestion();
+    return;
+  }
+
+  if (state.active === "formula" && !state.formulaSubmitted && state.phase === "formula") {
+    if (val === "BACK") {
+      state.formulaInput = state.formulaInput.slice(0, -1);
+    } else {
+      if (state.formulaInput === "" && val !== "x" && val !== "=") {
+        state.formulaInput = "x = " + val;
+      } else {
+        state.formulaInput += val;
+      }
+    }
+    renderFormulaDisplay();
+    return;
+  }
+
+  if (state.active === "answer" && !state.answerSubmitted && state.phase === "answer") {
+    if (val === "BACK") {
+      state.answerInput = state.answerInput.slice(0, -1);
+    } else if (/^\d$/.test(val) || val === "-" || val === ".") {
+      state.answerInput += val;
+    }
+    renderAnswerDisplay();
+    return;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   EFFECTS
+═══════════════════════════════════════════════════════ */
+function shakeCard() {
+  const c = document.getElementById("main-card");
+  c.classList.remove("shake");
+  void c.offsetWidth;
+  c.classList.add("shake");
+  setTimeout(() => c.classList.remove("shake"), 500);
+}
+
+function pulseScore() {
+  const sv = document.getElementById("score-val").parentElement;
+  sv.classList.remove("pulse");
+  void sv.offsetWidth;
+  sv.classList.add("pulse");
+  setTimeout(() => sv.classList.remove("pulse"), 600);
+}
+
+function spawnStars() {
+  const layer = document.getElementById("stars-layer");
+  const emojis = ["⭐","🌟","✨","💫"];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement("span");
+    el.className = "star";
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const x  = 15 + Math.random() * 70;
+    const y  = 10 + Math.random() * 60;
+    const dx = (Math.random() - 0.5) * 320;
+    const dy = (Math.random() - 0.5) * 320;
+    el.style.left = x + "%";
+    el.style.top  = y + "%";
+    el.style.setProperty("--dx", dx + "px");
+    el.style.setProperty("--dy", dy + "px");
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1300);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+state.q = generateQuestion();
+renderAll();
+startTimer();
+</script>
+</body>
+</html>
